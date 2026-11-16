@@ -1,0 +1,71 @@
+﻿@page "/{ShortUrl}"
+@layout RedirectLayout
+
+@using UrlShortener.Client.Handlers
+
+@inject ApiHandler ApiHandler
+@inject NavigationManager Nav
+
+<PageTitle>Redirecting…</PageTitle>
+
+<div class="redirect-card">
+    @if (loading)
+    {
+        <p class="redirect-muted">Looking up link…</p>
+    }
+    else if (originalUrl is null)
+    {
+        <h1>Link not found</h1>
+        <p class="redirect-muted">This short link doesn't exist or was removed.</p>
+    }
+    else
+    {
+        <h1>You're about to leave shrtn</h1>
+        <p class="redirect-muted">This link will take you to:</p>
+        <p class="redirect-url">@originalUrl</p>
+        <div class="redirect-actions">
+            <button class="act act-primary" @onclick="Continue">Continue</button>
+        </div>
+        <p class="redirect-muted redirect-hint">Not what you expected? Just close this tab.</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string ShortUrl { get; set; } = "";
+
+    private string? originalUrl;
+    private bool loading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        loading = true;
+        originalUrl = null;
+
+        if (ShortUrl.Length == 8)
+        {
+            var result = await ApiHandler.Send<OriginalUrlResponse>(HttpMethod.Get, $"Url/GetOriginalUrl/{ShortUrl}");
+
+            if (result.Success && result.Data is not null)
+                originalUrl = result.Data.OriginalUrl;
+        }
+
+        loading = false;
+    }
+
+    private void Continue()
+    {
+        if (originalUrl is null) return;
+
+        bool safe = originalUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                 || originalUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+
+        if (!safe) return;
+
+        Nav.NavigateTo(originalUrl, forceLoad: true);
+    }
+
+    public class OriginalUrlResponse
+    {
+        public string OriginalUrl { get; set; } = "";
+    }
+}

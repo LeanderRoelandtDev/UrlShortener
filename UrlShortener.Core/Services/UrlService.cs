@@ -22,6 +22,8 @@ namespace UrlShortener.Core.Services
                 throw ErrorException.NotFound("Couldnt not find any url with the provided code");
             }
 
+            await urlRepository.IncrementClicks(shortUrl);
+
             return originalUrl;
         }
 

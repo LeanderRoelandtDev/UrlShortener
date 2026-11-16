@@ -13,12 +13,13 @@ namespace UrlShortener.Api.Controllers
     [ApiController]
     public class UrlController(IUrlService urlService) : ControllerBase
     {
-        [HttpPost("GetOriginalUrl")]
-        public async Task<IActionResult> GetOriginalUrl([FromBody] GetOriginalUrlRequest request)
+        [AllowAnonymous]
+        [HttpGet("GetOriginalUrl/{shortUrl}")]
+        public async Task<IActionResult> GetOriginalUrl([FromRoute] GetOriginalUrlRequest request)
         {
             string originalUrl = await urlService.GetOriginalUrl(request.ShortUrl);
 
-            return Ok(originalUrl);
+            return Ok(new { OriginalUrl = originalUrl });
         }
 
         [Authorize]

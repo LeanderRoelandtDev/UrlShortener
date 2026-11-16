@@ -1,10 +1,14 @@
-﻿@using Microsoft.AspNetCore.Components.Authorization
+﻿@inject NavigationManager Nav
+
+@using Microsoft.AspNetCore.Components.Authorization
+
+
 <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(DashboardLayout)">
             <NotAuthorized>
                 @{
-                    RedirectToSignIn();
+                    Nav.NavigateTo($"auth/SignIn", replace: true);
                 }
             </NotAuthorized>
             <Authorizing>
@@ -14,14 +18,3 @@
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
 </Router>
-
-@inject NavigationManager Nav
-
-@code {
-    protected void RedirectToSignIn()
-    {
-        string   returnUrl = Uri.EscapeDataString(Nav.ToBaseRelativePath(Nav.Uri));
-
-        Nav.NavigateTo($"auth/SignIn?returnUrl={returnUrl}", replace: true);
-    }
-}

@@ -16,6 +16,14 @@ namespace UrlShortener.Infrastructure.Repositories
             return urlEntity?.OriginalUrl;
         }
 
+
+        public async Task IncrementClicks(string shortUrl)
+        {
+            await db.UrlEntities.Where(x => x.ShortUrl == shortUrl)
+                        .ExecuteUpdateAsync(s => s.SetProperty(x => x.ClickCount, x => x.ClickCount + 1));
+        }
+
+
         public async Task<List<Models.UrlEntity>> GetAll(Guid userId)
         {
             return await db.UrlEntities.AsNoTracking()
