@@ -9,7 +9,7 @@ namespace UrlShortener.Client.Installers
         {
             builder.Services.AddHttpClient("UrlShortenerApi", client =>
             {
-                client.BaseAddress = new Uri("https://localhost:7023");
+                client.BaseAddress = new Uri("https://localhost:60599");
             });
 
             builder.Services.AddScoped<ApiHandler>();
