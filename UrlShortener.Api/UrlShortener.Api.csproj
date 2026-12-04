@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\UrlShortener.Caching\UrlShortener.Caching.csproj" />
     <ProjectReference Include="..\UrlShortener.Core\UrlShortener.Core.csproj" />
     <ProjectReference Include="..\UrlShortener.Dtos\UrlShortener.Dtos.csproj" />
     <ProjectReference Include="..\UrlShortener.Infrastructure\UrlShortener.Infrastructure.csproj" />

@@ -9,6 +9,7 @@
     <Project Path="UrlShortener.Core/UrlShortener.Core.csproj" />
   </Folder>
   <Folder Name="/Db/">
+    <Project Path="UrlShortener.Caching/UrlShortener.Caching.csproj" Id="1f3a07d7-0634-4300-a3db-54f40988d4f5" />
     <Project Path="UrlShortener.Infrastructure/UrlShortener.Infrastructure.csproj" Id="3ac98b4d-334c-46af-aa84-1df893eef304" />
   </Folder>
   <Folder Name="/Models/">

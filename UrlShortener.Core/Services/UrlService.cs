@@ -11,15 +11,24 @@ using UrlShortener.Models;
 
 namespace UrlShortener.Core.Services
 {
-    internal class UrlService(IUrlRepository urlRepository) : IUrlService
+    internal class UrlService(IUrlRepository urlRepository, ICacheService cache) : IUrlService
     {
         public async Task<string> GetOriginalUrl(string shortUrl)
         {
-            string originalUrl = await urlRepository.GetOriginalUrl(shortUrl);
+            string key = $"url:{shortUrl}";
 
-            if (originalUrl == null)
+            string? originalUrl = await cache.GetAsync<string>(key);
+
+            if (originalUrl is null)
             {
-                throw ErrorException.NotFound("Couldnt not find any url with the provided code");
+                originalUrl = await urlRepository.GetOriginalUrl(shortUrl);
+
+                if (originalUrl is null)
+                {
+                    throw ErrorException.NotFound("Couldnt not find any url with the provided code");
+                }
+
+                await cache.SetAsync(key, originalUrl, TimeSpan.FromHours(6));
             }
 
             await urlRepository.IncrementClicks(shortUrl);
@@ -29,6 +38,15 @@ namespace UrlShortener.Core.Services
 
         public async Task<List<UrlResponse>> GetAll(Guid userId)
         {
+            string key = $"urls:user:{userId}";
+
+            List<UrlResponse>? cached = await cache.GetAsync<List<UrlResponse>>(key);
+
+            if (cached is not null)
+            {
+                return cached;
+            }
+
             List<UrlEntity> urlEntities = await urlRepository.GetAll(userId);
 
             if (urlEntities == null)
@@ -36,7 +54,7 @@ namespace UrlShortener.Core.Services
                 throw ErrorException.NotFound("Something went wrong trying to get the short url.");
             }
 
-            return urlEntities.Select(m => new UrlResponse
+            List<UrlResponse> response = urlEntities.Select(m => new UrlResponse
             {
                 Id = m.Id,
                 ShortUrl = m.ShortUrl,
@@ -45,6 +63,10 @@ namespace UrlShortener.Core.Services
                 UpdatedAt = m.UpdatedAt,
                 ClickCount = m.ClickCount
             }).ToList();
+
+            await cache.SetAsync(key, response, TimeSpan.FromSeconds(30));
+
+            return response;
         }
 
 
@@ -63,6 +85,8 @@ namespace UrlShortener.Core.Services
             }
 
             UrlEntity created = await urlRepository.Create(request.Url, generatedShortUrl, userId);
+
+            await cache.RemoveAsync($"urls:user:{userId}");
 
             return new UrlResponse
             {
@@ -89,6 +113,9 @@ namespace UrlShortener.Core.Services
 
             UrlEntity updated = await urlRepository.Update(existingUrlEntity);
 
+            await cache.RemoveAsync($"url:{request.ShortUrl}");
+            await cache.RemoveAsync($"urls:user:{userId}");
+
             return new UrlResponse
             {
                 Id = updated.Id,
@@ -111,6 +138,9 @@ namespace UrlShortener.Core.Services
             }
 
             await urlRepository.Delete(existingUrl);
+
+            await cache.RemoveAsync($"url:{shortUrl}");
+            await cache.RemoveAsync($"urls:user:{userId}");
         }
 
 
