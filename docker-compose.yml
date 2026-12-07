@@ -1,5 +1,8 @@
 services:
   urlshortener.api:
+    ports:
+      - "5000:8080"
+      - "5001:8081"
     image: ${DOCKER_REGISTRY-}urlshortenerapi
     build:
       context: .
