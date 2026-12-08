@@ -1,4 +1,5 @@
-﻿using System.Threading.RateLimiting;
+﻿using System.Security.Claims;
+using System.Threading.RateLimiting;
 
 namespace UrlShortener.Api.Installers
 {
@@ -10,7 +11,7 @@ namespace UrlShortener.Api.Installers
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-                options.AddPolicy("login", httpContext =>
+                options.AddPolicy("authRateLimit", httpContext =>
                     RateLimitPartition.GetTokenBucketLimiter(
                         partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                         factory: _ => new TokenBucketRateLimiterOptions
@@ -21,6 +22,24 @@ namespace UrlShortener.Api.Installers
                             QueueLimit = 0,
                             AutoReplenishment = true
                         }));
+
+                options.AddPolicy("createUrl", httpContext =>
+                {
+                    string ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                    string? userId = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                    return RateLimitPartition.GetTokenBucketLimiter(
+                        partitionKey: userId is null ? $"ip:{ip}" : $"user:{userId}",
+                        factory: _ => new TokenBucketRateLimiterOptions
+                        {
+                            TokenLimit = 5,
+                            TokensPerPeriod = 1,
+                            ReplenishmentPeriod = TimeSpan.FromSeconds(60),
+                            QueueLimit = 0,
+                            AutoReplenishment = true
+                        });
+                });
+                    
 
                 options.OnRejected = async (context, cancellationToken) =>
                 {

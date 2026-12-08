@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using UrlShortener.Core.Exceptions;
@@ -32,6 +33,7 @@ namespace UrlShortener.Api.Controllers
         }
 
 
+        [EnableRateLimiting("createUrl")]
         [Authorize]
         [HttpPost("CreateShortUrl")]
         public async Task<IActionResult> Create([FromBody] CreateShortUrlRequest request)

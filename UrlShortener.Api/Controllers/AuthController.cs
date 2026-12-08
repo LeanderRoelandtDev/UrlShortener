@@ -13,6 +13,7 @@ namespace UrlShortener.Api.Controllers
     [ApiController]
     public class AuthController(IAuthService authService) : ControllerBase
     {
+        [EnableRateLimiting("authRateLimit")]
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
@@ -22,7 +23,7 @@ namespace UrlShortener.Api.Controllers
         }
 
 
-        [EnableRateLimiting("login")]
+        [EnableRateLimiting("authRateLimit")]
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
