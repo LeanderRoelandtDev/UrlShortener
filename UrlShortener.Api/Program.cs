@@ -1,5 +1,6 @@
 using UrlShortener.Api.Exceptions;
 using UrlShortener.Api.Installers;
+using UrlShortener.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +31,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
+}
+
+
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await app.Services.ApplyMigrationsAsync();
 }
 
 app.UseCors("UrlShortenerCorsPolicy");
