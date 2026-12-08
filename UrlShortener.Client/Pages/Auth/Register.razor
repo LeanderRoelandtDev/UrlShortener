@@ -25,8 +25,8 @@
 
     <div class="field">
         <label for="name">Name</label>
-        <InputText id="name" @bind-Value="model.Name" autocomplete="name" placeholder="Your name" />
-        <ValidationMessage For="() => model.Name" />
+        <InputText id="name" @bind-Value="model.Username" autocomplete="name" placeholder="Your name" />
+        <ValidationMessage For="() => model.Username" />
     </div>
 
     <div class="field">
@@ -64,13 +64,13 @@
         busy = true;
         error = null;
 
-        var result = await ApiHandler.Send(HttpMethod.Post, "Auth/Register", new { model.Name, model.Email, model.Password });
+        var result = await ApiHandler.Send(HttpMethod.Post, "Auth/Register", new { model.Username, model.Email, model.Password });
 
         busy = false;
 
         if (result.Success)
         {
-            Nav.NavigateTo("/login");
+            Nav.NavigateTo("/Auth/Signin");
         }
         else
         {
@@ -81,7 +81,7 @@
     public class RegisterModel
     {
         [Required(ErrorMessage = "Enter your name.")]
-        public string Name { get; set; } = "";
+        public string Username { get; set; } = "";
 
         [Required(ErrorMessage = "Enter your email.")]
         [EmailAddress(ErrorMessage = "Enter a valid email address.")]
