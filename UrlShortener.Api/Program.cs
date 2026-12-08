@@ -12,7 +12,8 @@ if (builder.Environment.IsEnvironment("Testing"))
 builder.InstallRestApi()
        .InstallSwagger()
        .InstallProjectDependencies()
-       .InstallAuth();
+       .InstallAuth()
+       .InstallRateLimiting();
 
 
 builder.Services.AddProblemDetails();
@@ -37,6 +38,8 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 app.MapControllers();
 
