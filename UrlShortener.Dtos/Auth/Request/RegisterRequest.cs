@@ -12,7 +12,7 @@ namespace UrlShortener.Dtos.Auth.Request
         public string Email { get; set; } = string.Empty;
 
         [Required]
-        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).{6,}$", ErrorMessage = "Password must be at least 6 characters, contain an uppercase letter, lowercase letter, number, and special character.")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).{8,}$", ErrorMessage = "Password must be at least 8 characters, contain an uppercase letter, lowercase letter, number, and special character.")]
         public string Password { get; set; } = string.Empty;
     }
 }
