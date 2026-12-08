@@ -19,4 +19,7 @@
   <Folder Name="/Testing/">
     <Project Path="UrlShortener.Testing/UrlShortener.Testing.csproj" Id="948b611e-b97f-45e8-90a4-7baafa687ab0" />
   </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
 </Solution>

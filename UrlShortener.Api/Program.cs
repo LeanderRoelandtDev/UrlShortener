@@ -1,5 +1,6 @@
 using UrlShortener.Api.Exceptions;
 using UrlShortener.Api.Installers;
+using UrlShortener.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +13,8 @@ if (builder.Environment.IsEnvironment("Testing"))
 builder.InstallRestApi()
        .InstallSwagger()
        .InstallProjectDependencies()
-       .InstallAuth();
+       .InstallAuth()
+       .InstallRateLimiting();
 
 
 builder.Services.AddProblemDetails();
@@ -31,12 +33,20 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await app.Services.ApplyMigrationsAsync();
+}
+
 app.UseCors("UrlShortenerCorsPolicy");
 
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 app.MapControllers();
 

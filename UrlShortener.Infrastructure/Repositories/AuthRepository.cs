@@ -37,7 +37,7 @@ namespace UrlShortener.Infrastructure.Repositories
         {
             ApplicationUser dbUser = await db.Users.FirstOrDefaultAsync(u => u.UserName == userName);
 
-            if (dbUser == null) throw ErrorException.NotFound(userName);
+            if (dbUser == null) throw ErrorException.NotFound("User not found");
 
             User user = new User
             {

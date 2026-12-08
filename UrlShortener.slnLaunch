@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "Docker Startup",
+    "Projects": [
+      {
+        "Path": "docker-compose.dcproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "UrlShortener.Client\\UrlShortener.Client.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

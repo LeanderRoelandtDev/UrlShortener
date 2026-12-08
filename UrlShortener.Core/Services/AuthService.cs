@@ -33,9 +33,6 @@ namespace UrlShortener.Core.Services
         {
             User user = await authRepository.GetUserByUserName(request.UserName);
 
-            if (user == null) throw ErrorException.NotFound("User not found");
-
-
             bool isValidPassword = await authRepository.CheckPassword(user.ID, request.Password);
 
             if (!isValidPassword) throw ErrorException.Unauthorized("Invalid Credentials");

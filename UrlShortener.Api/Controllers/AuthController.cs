@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using UrlShortener.Core.Interfaces.Services;
 using UrlShortener.Dtos.Auth.Request;
 using UrlShortener.Dtos.Auth.Response;
@@ -12,6 +13,7 @@ namespace UrlShortener.Api.Controllers
     [ApiController]
     public class AuthController(IAuthService authService) : ControllerBase
     {
+        [EnableRateLimiting("authRateLimit")]
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
@@ -20,6 +22,8 @@ namespace UrlShortener.Api.Controllers
             return Ok();
         }
 
+
+        [EnableRateLimiting("authRateLimit")]
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
@@ -30,6 +34,7 @@ namespace UrlShortener.Api.Controllers
             return Ok();
         }
 
+
         [Authorize]
         [HttpGet("me")]
         public async Task<IActionResult> GetUserClaims()
@@ -38,6 +43,7 @@ namespace UrlShortener.Api.Controllers
 
             return Ok(claims);
         }
+
 
         [Authorize]
         [HttpPost("logout")]

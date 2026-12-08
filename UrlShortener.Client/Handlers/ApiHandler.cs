@@ -38,6 +38,11 @@ namespace UrlShortener.Client.Handlers
                     return new(default, "Session expired.");
                 }
 
+                if (response.StatusCode == HttpStatusCode.TooManyRequests)
+                {
+                    return new(default, "Too many attempts. Please try again later.");
+                }
+
                 string body = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)

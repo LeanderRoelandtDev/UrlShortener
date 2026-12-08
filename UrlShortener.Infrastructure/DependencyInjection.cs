@@ -41,5 +41,17 @@ namespace UrlShortener.Infrastructure
 
             return services;
         }
+
+
+        public static async Task ApplyMigrationsAsync(this IServiceProvider services)
+        {
+            await using var scope = services.CreateAsyncScope();
+
+            var db = scope.ServiceProvider.GetRequiredService<UrlShortenerDbContext>();
+
+            await db.Database.MigrateAsync();
+
+            Console.WriteLine("Migrations done");
+        }
     }
 }
